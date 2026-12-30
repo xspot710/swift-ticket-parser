@@ -1,13 +1,13 @@
 import TicketKit
 
-let parser = TicketParser(menu: ["加州卷", "多春魚", "牛肉麵"], aliases: ["多多麵": "牛肉麵"])
+// Synthetic menu and OCR text for the command-line example.
+let parser = TicketParser(menu: ["牛肉麵", "多春魚"])
 let args = CommandLine.arguments.dropFirst()
 let sample = """
 Table 12
-1 x 加州卷 $18.80
-加辣
+１ × 牛肉麵
+少辣
 2份 多春鱼
-多多麵
 """
 let input = args.isEmpty ? sample : args.joined(separator: "\n")
 for item in parser.parse(input) {

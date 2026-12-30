@@ -1,25 +1,31 @@
 # Swift Ticket Parser · 點菜單文字解析
 
-A Swift package for matching noisy OCR text to menu items. It handles Traditional and Simplified Chinese, full-width text, quantities, prices and user corrections. The demo uses a synthetic menu and runs offline.
+The Swift package takes text after OCR, strips quantities and prices, and matches the remaining lines against a supplied menu. Callers can provide aliases and lines to ignore. The demo runs offline with a synthetic menu.
 
-「加辣」是備註，「加州卷」是菜名。如果先把「加」開頭的短句全部濾掉，後面的比對就永遠看不到這道菜。這個套件會先核對完整菜名與有效的別名。
+這是從 iPhone 抓碼助手抽出的文字比對功能。程式保留清理後的原文，再用正規化後的文字找候選菜名。下表使用測試用的兩筆菜名和四行模擬輸入，沒有使用餐廳訂單。
 
-| 模擬 OCR 輸入 | 進入比對的文字 | 結果 |
+| 模擬輸入 | 清理後保留的文字 | 比對結果 |
 | --- | --- | --- |
 | `Table 12` | — | 排除桌號 |
-| `1 x 加州卷 $18.80` | 加州卷 | 加州卷 |
-| `加辣` | — | 排除口味備註 |
+| `１ × 牛肉麵` | 牛肉麵 | 牛肉麵 |
+| `少辣` | — | 排除口味備註 |
 | `2份 多春鱼` | 多春鱼 | 多春魚 |
-| `多多麵` | 多多麵 | 牛肉麵，使用示例別名 |
 
 ## Try it
 
-Use Swift 5.9+ on macOS 13+. From the repository root, run the example or pass one argument per OCR line.
+Use Swift 5.9+ on macOS 13+. Run the example or pass one argument per line.
 
 ```sh
 swift run ticket-demo
-swift run ticket-demo '1 x 加州卷 $18.80' '加辣' '多多麵'
+swift run ticket-demo '１ × 牛肉麵' '少辣' '2份 多春鱼'
 swift test
+```
+
+Both demo commands print the following lines.
+
+```text
+牛肉麵 → 牛肉麵
+多春鱼 → 多春魚
 ```
 
 ## Use the library
@@ -27,13 +33,9 @@ swift test
 ```swift
 import TicketKit
 
-let parser = TicketParser(
-    menu: ["加州卷", "多春魚", "牛肉麵"],
-    aliases: ["多多麵": "牛肉麵"],
-    ignored: ["外帶餐具"]
-)
-let items = parser.parse("2份 多春鱼\n加辣\n加州卷")
-print(items.map(\.matches))  // [["多春魚"], ["加州卷"]]
+let parser = TicketParser(menu: ["牛肉麵", "多春魚"])
+let items = parser.parse("１ × 牛肉麵\n少辣\n2份 多春鱼")
+print(items.map(\.matches))  // [["牛肉麵"], ["多春魚"]]
 ```
 
 ## Matching and review
